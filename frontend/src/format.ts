@@ -25,5 +25,7 @@ export function normalizeAmount(text: string): string | null {
 }
 
 export function seconds(ms: number): string {
-  return (ms / 1000).toLocaleString(locale.value, { maximumFractionDigits: 1 })
+  // A PDF takes about 0.05 s, which one decimal place would show as zero.
+  const digits = ms < 100 ? 2 : 1
+  return Math.max(ms / 1000, 0.01).toLocaleString(locale.value, { maximumFractionDigits: digits })
 }
