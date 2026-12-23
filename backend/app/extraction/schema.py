@@ -6,10 +6,12 @@ from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstr
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 # Amounts travel as strings: a float cannot hold 0.1 exactly.
+Number = Annotated[Decimal, Field(max_digits=16, decimal_places=4, allow_inf_nan=False)]
+Quantity = Annotated[Number, PlainSerializer(lambda value: format(value, "f"), return_type=str)]
+# At least two decimal places, so 7520 and 7520.00 are not reported as a change.
 Amount = Annotated[
-    Decimal,
-    Field(max_digits=16, decimal_places=4, allow_inf_nan=False),
-    PlainSerializer(lambda value: format(value, "f"), return_type=str),
+    Number,
+    PlainSerializer(lambda value: f"{value:.{max(2, -value.as_tuple().exponent)}f}", return_type=str),
 ]
 
 
@@ -17,7 +19,7 @@ class Item(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     description: Text
-    quantity: Amount | None
+    quantity: Quantity | None
     unit_price: Amount | None
     amount: Amount | None
 

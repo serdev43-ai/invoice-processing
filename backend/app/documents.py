@@ -128,8 +128,16 @@ def _describe_changes(before: dict[str, Any], after: dict[str, Any]) -> list[dic
         for name in ("document_type", *HEADER_FIELDS)
         if before[name] != after[name]
     ]
-    if before["items"] != after["items"]:
-        changes.append({"field": "items", "from": len(before["items"]), "to": len(after["items"])})
+    old, new = before["items"], after["items"]
+    if len(old) != len(new):
+        changes.append({"field": "items", "from": len(old), "to": len(new)})
+    elif old != new:
+        changes += [
+            {"field": name, "row": number, "from": left[name], "to": right[name]}
+            for number, (left, right) in enumerate(zip(old, new, strict=True), start=1)
+            for name in ("description", "quantity", "unit_price", "amount")
+            if left[name] != right[name]
+        ]
     return changes
 
 

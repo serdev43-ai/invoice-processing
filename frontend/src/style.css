@@ -158,5 +158,6 @@ dt { color: var(--soft); }
   .item > input:first-child { grid-column: 1 / -1; }
   .item.head { display: none; }
   .change { padding-left: 0; }
+  .actions { position: static; }
   .demo { width: 100%; }
 }

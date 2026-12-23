@@ -14,7 +14,7 @@ const en = {
   hasWarnings: 'Some checks have failed. Correct the values, or approve the document as it is.',
   requiredMissing: 'Fill in supplier, number, date, currency and total to approve.',
   allGood: 'All checks passed. Compare the values with the document and approve.', lowOnly: 'The sums are correct, but some values were hard to read. They are marked below.',
-  items: 'Rows', addRow: 'Add a row', removeRow: 'Remove row {n}', history: 'History', changedTo: '{n}: {from} → {to}', nothing: 'empty', rowsCount: 'rows',
+  items: 'Rows', addRow: 'Add a row', removeRow: 'Remove row {n}', history: 'History', changedTo: '{n}: {from} → {to}', nothing: 'empty', rowsCount: 'rows', rowField: 'Row {n}, {field}',
   notFound: 'Not found in the document', lowConfidence: 'Hard to read: {n}% confidence', required: 'Required', invalid: 'Check this value', edited: 'Corrected by hand',
   readBy: 'Read by: {n}', time: '{n} s', viaOcr: 'photo or scan', viaText: 'PDF with text',
   network: 'No connection to the server.', failed: 'Something went wrong. Try again.', conflict: 'Somebody has already changed this document. The current version is shown.',
@@ -31,7 +31,7 @@ const en = {
   'check.vat': 'VAT is larger than the total', 'check.duplicate': 'The same invoice already exists: document {document}',
   'event.received': 'Received', 'event.processed': 'Processed', 'event.corrected': 'Corrected', 'event.approved': 'Approved', 'event.rejected': 'Rejected', 'event.requeued': 'Sent to processing again', 'event.exported': 'Added to Google Sheets',
   metricsTitle: 'How well it works', straight: 'Processed without review', straightOf: '{n} of {m} documents', speedPdf: 'PDF, typical time', speedPhoto: 'Photo, typical time', waiting: 'Waiting for a person',
-  accuracyTitle: 'Values that people left unchanged', accuracyText: 'Counted on {n} approved documents. A value that nobody had to correct was extracted correctly.', noApproved: 'Approve the first document to see the accuracy.', noData: 'no data',
+  accuracyTitle: 'Values that people left unchanged', accuracyText: 'Counted on {n} approved documents. Corrections of the supplier’s own mistakes also count as changes.', noApproved: 'Approve the first document to see the accuracy.', noData: 'no data',
 }
 
 export type Key = keyof typeof en
@@ -50,7 +50,7 @@ const uk: Record<Key, string> = {
   hasWarnings: 'Деякі перевірки не пройдено. Виправте значення або підтвердьте документ як є.',
   requiredMissing: 'Для підтвердження заповніть постачальника, номер, дату, валюту й суму.',
   allGood: 'Усі перевірки пройдено. Порівняйте значення з документом і підтвердьте.', lowOnly: 'Суми сходяться, але деякі значення важко прочитати. Їх позначено нижче.',
-  items: 'Позиції', addRow: 'Додати рядок', removeRow: 'Видалити рядок {n}', history: 'Історія', changedTo: '{n}: {from} → {to}', nothing: 'порожньо', rowsCount: 'рядків',
+  items: 'Позиції', addRow: 'Додати рядок', removeRow: 'Видалити рядок {n}', history: 'Історія', changedTo: '{n}: {from} → {to}', nothing: 'порожньо', rowsCount: 'рядків', rowField: 'Рядок {n}, {field}',
   notFound: 'Не знайдено в документі', lowConfidence: 'Важко прочитати: впевненість {n}%', required: 'Обов’язкове поле', invalid: 'Перевірте це значення', edited: 'Виправлено вручну',
   readBy: 'Прочитав: {n}', time: '{n} с', viaOcr: 'фото або скан', viaText: 'PDF із текстом',
   network: 'Немає зв’язку із сервером.', failed: 'Щось пішло не так. Спробуйте ще раз.', conflict: 'Хтось уже змінив цей документ. Показано актуальну версію.',
@@ -67,7 +67,7 @@ const uk: Record<Key, string> = {
   'check.vat': 'ПДВ більший за загальну суму', 'check.duplicate': 'Такий рахунок уже є: документ {document}',
   'event.received': 'Отримано', 'event.processed': 'Оброблено', 'event.corrected': 'Виправлено', 'event.approved': 'Підтверджено', 'event.rejected': 'Відхилено', 'event.requeued': 'Надіслано на повторну обробку', 'event.exported': 'Додано в Google Sheets',
   metricsTitle: 'Наскільки добре це працює', straight: 'Оброблено без перевірки', straightOf: '{n} з {m} документів', speedPdf: 'PDF, типовий час', speedPhoto: 'Фото, типовий час', waiting: 'Чекають на людину',
-  accuracyTitle: 'Значення, які люди не змінювали', accuracyText: 'Пораховано за підтвердженими документами: {n}. Якщо значення не довелося виправляти, його витягнуто правильно.', noApproved: 'Підтвердьте перший документ, щоб побачити точність.', noData: 'немає даних',
+  accuracyTitle: 'Значення, які люди не змінювали', accuracyText: 'Пораховано за підтвердженими документами: {n}. Виправлення помилок самого постачальника теж вважаються змінами.', noApproved: 'Підтвердьте перший документ, щоб побачити точність.', noData: 'немає даних',
 }
 
 const dictionaries = { en, uk }

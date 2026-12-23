@@ -1,0 +1,80 @@
+{
+  "driver": "mock",
+  "documents": 20,
+  "accuracy": 98.4,
+  "fields": {
+    "document_type": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "supplier_name": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "supplier_tax_id": {
+      "all": 95.0,
+      "pdf": 100.0,
+      "photo": 87.5
+    },
+    "number": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "issue_date": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "currency": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "subtotal": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "vat_amount": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "total": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "items.description": {
+      "all": 93.8,
+      "pdf": 100.0,
+      "photo": 75.0
+    },
+    "items.quantity": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    },
+    "items.unit_price": {
+      "all": 96.9,
+      "pdf": 100.0,
+      "photo": 87.5
+    },
+    "items.amount": {
+      "all": 100.0,
+      "pdf": 100.0,
+      "photo": 100.0
+    }
+  },
+  "sent_to_review": 7,
+  "silent_errors": [],
+  "missed_bad_documents": [],
+  "needless_reviews": [],
+  "median_seconds": {
+    "pdf": 0.06,
+    "photo": 1.99
+  }
+}

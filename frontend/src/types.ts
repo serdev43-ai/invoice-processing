@@ -56,6 +56,7 @@ export interface DocumentRow {
 
 export interface Change {
   field: string
+  row?: number
   from: string | number | null
   to: string | number | null
 }

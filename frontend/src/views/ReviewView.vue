@@ -6,7 +6,7 @@ import PageViewer from '../components/PageViewer.vue'
 import { dateTime, normalizeAmount, seconds } from '../format'
 import { errorText, t, type Key } from '../i18n'
 import { user } from '../session'
-import type { Check, DocumentDetails, DocumentList, HeaderField, InvoiceData } from '../types'
+import type { Change, Check, DocumentDetails, DocumentList, HeaderField, InvoiceData } from '../types'
 
 const TEXT_FIELDS: HeaderField[] = ['supplier_name', 'supplier_tax_id', 'number', 'issue_date']
 const MONEY_FIELDS: HeaderField[] = ['currency', 'subtotal', 'vat_amount', 'total']
@@ -142,6 +142,11 @@ function show(value: string | number | null, field: string): string {
   return field === 'items' ? `${value} ${t('rowsCount')}` : String(value)
 }
 
+function changeName({ field, row }: Change): string {
+  const name = t(`field.${field}` as Key)
+  return row ? t('rowField', { n: row, field: name }) : name
+}
+
 async function focusField(field: string) {
   active.value = field
   await nextTick()
@@ -264,8 +269,8 @@ onUnmounted(() => clearTimeout(timer))
         <li v-for="(event, index) in item.events" :key="index">
           <time class="muted">{{ dateTime(event.created_at) }}</time>
           {{ t(`event.${event.kind}` as Key) }}<template v-if="event.actor">, {{ event.actor }}</template>
-          <span v-for="change in event.details?.changes ?? []" :key="change.field" class="change">
-            {{ t('changedTo', { n: t(`field.${change.field}` as Key), from: show(change.from, change.field), to: show(change.to, change.field) }) }}
+          <span v-for="change in event.details?.changes ?? []" :key="`${change.row}${change.field}`" class="change">
+            {{ t('changedTo', { n: changeName(change), from: show(change.from, change.field), to: show(change.to, change.field) }) }}
           </span>
         </li>
       </ol>

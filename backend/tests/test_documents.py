@@ -63,6 +63,16 @@ def test_wrong_sum_needs_a_correction_or_an_explicit_yes(user, add):
     assert (metrics["unchanged"]["total"], metrics["unchanged"]["number"], metrics["without_review"]) == (0, 1, 0)
 
 
+def test_history_shows_what_was_changed_in_a_row(user, add):
+    document = add("16-uk-photo-wrong-row.jpg")
+    items = [document["data"]["items"][0] | {"amount": "6200"}, document["data"]["items"][1]]
+    body = {"version": document["version"], "data": document["data"] | {"items": items}}
+    saved = user.put(f"/api/documents/{document['id']}", json=body).json()
+    change = {"field": "amount", "row": 1, "from": "6700.00", "to": "6200.00"}
+    assert saved["events"][-1]["details"] == {"changes": [change]}
+    assert [check["code"] for check in saved["checks"] if not check["ok"]] == ["rows_sum"]
+
+
 def test_missing_required_value_cannot_be_approved(user, add):
     document = add("12-en-no-number.pdf")
     response = approve(user, document, accept_warnings=True)
