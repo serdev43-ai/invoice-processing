@@ -1,11 +1,8 @@
 name: invoice-processing
 
 x-backend: &backend
-  build:
-    context: .
-    dockerfile: docker/backend.Dockerfile
-    target: runtime
   image: invoice-processing-backend
+  pull_policy: never
   restart: unless-stopped
   environment: &env
     DATABASE_URL: postgresql+psycopg://invoices:${DB_PASSWORD:-invoices}@db:5432/invoices
@@ -34,6 +31,12 @@ services:
   # One-shot: database schema and demo documents. Everything else waits for it.
   setup:
     <<: *backend
+    # Built once here and shared by the other services.
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: runtime
+    pull_policy: build
     restart: "no"
     command: python -m app.setup
     depends_on:
