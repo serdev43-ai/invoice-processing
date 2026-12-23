@@ -24,30 +24,80 @@ WIDTH, HEIGHT = A4
 
 WORDS = {
     "uk": dict(
-        invoice="Рахунок на оплату № {number} від {date}", act="Акт наданих послуг № {number} від {date}",
-        supplier="Постачальник:", contractor="Виконавець:", buyer="Покупець:", customer="Замовник:", tax="ЄДРПОУ",
-        columns=["№", "Найменування", "Кількість", "Ціна", "Сума"], due="Сплатити до:",
-        subtotal="Разом без ПДВ:", vat="ПДВ {rate}%:", total="Всього до сплати:", no_vat="Без ПДВ",
-        bank="IBAN: UA00 0000 0000 0000 0000 0000 00000", included="у т.ч. ПДВ {rate}%:",
+        invoice="Рахунок на оплату № {number} від {date}",
+        act="Акт наданих послуг № {number} від {date}",
+        supplier="Постачальник:",
+        contractor="Виконавець:",
+        buyer="Покупець:",
+        customer="Замовник:",
+        tax="ЄДРПОУ",
+        columns=["№", "Найменування", "Кількість", "Ціна", "Сума"],
+        due="Сплатити до:",
+        subtotal="Разом без ПДВ:",
+        vat="ПДВ {rate}%:",
+        total="Всього до сплати:",
+        no_vat="Без ПДВ",
+        bank="IBAN: UA00 0000 0000 0000 0000 0000 00000",
+        included="у т.ч. ПДВ {rate}%:",
     ),
     "en": dict(
-        invoice="INVOICE", number="Invoice No:", date="Invoice date:", supplier="From:", buyer="Bill to:",
-        tax="VAT ID:", columns=["#", "Description", "Qty", "Unit price", "Amount"], due="Due date:",
-        subtotal="Subtotal", vat="VAT {rate}%", total="Total due", bank="Please quote the invoice number when paying.",
+        invoice="INVOICE",
+        number="Invoice No:",
+        date="Invoice date:",
+        supplier="From:",
+        buyer="Bill to:",
+        tax="VAT ID:",
+        columns=["#", "Description", "Qty", "Unit price", "Amount"],
+        due="Due date:",
+        subtotal="Subtotal",
+        vat="VAT {rate}%",
+        total="Total due",
+        bank="Please quote the invoice number when paying.",
     ),
     "de": dict(
-        invoice="Rechnung", number="Rechnungsnummer:", date="Rechnungsdatum:", supplier="Lieferant:", buyer="Kunde:",
-        tax="USt-IdNr.:", columns=["Pos.", "Beschreibung", "Menge", "Einzelpreis", "Betrag"], due="Fällig am:",
-        subtotal="Nettobetrag", vat="MwSt. {rate}%", total="Gesamtbetrag", bank="Zahlbar ohne Abzug.",
+        invoice="Rechnung",
+        number="Rechnungsnummer:",
+        date="Rechnungsdatum:",
+        supplier="Lieferant:",
+        buyer="Kunde:",
+        tax="USt-IdNr.:",
+        columns=["Pos.", "Beschreibung", "Menge", "Einzelpreis", "Betrag"],
+        due="Fällig am:",
+        subtotal="Nettobetrag",
+        vat="MwSt. {rate}%",
+        total="Gesamtbetrag",
+        bank="Zahlbar ohne Abzug.",
     ),
     "pl": dict(
-        invoice="Faktura", number="Numer faktury:", date="Data wystawienia:", supplier="Sprzedawca:", buyer="Nabywca:",
-        tax="NIP:", columns=["Lp.", "Nazwa", "Ilość", "Cena netto", "Wartość"], due="Termin płatności:",
-        subtotal="Razem netto", vat="VAT {rate}%", total="Do zapłaty", bank="Dziękujemy za terminową płatność.",
+        invoice="Faktura",
+        number="Numer faktury:",
+        date="Data wystawienia:",
+        supplier="Sprzedawca:",
+        buyer="Nabywca:",
+        tax="NIP:",
+        columns=["Lp.", "Nazwa", "Ilość", "Cena netto", "Wartość"],
+        due="Termin płatności:",
+        subtotal="Razem netto",
+        vat="VAT {rate}%",
+        total="Do zapłaty",
+        bank="Dziękujemy za terminową płatność.",
     ),
 }
 SUFFIX = {"UAH": " грн", "EUR": " €", "PLN": " zł", "USD": " USD", "GBP": " GBP"}
-MONTHS_UK = "січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня".split()
+MONTHS_UK = [
+    "січня",
+    "лютого",
+    "березня",
+    "квітня",
+    "травня",
+    "червня",
+    "липня",
+    "серпня",
+    "вересня",
+    "жовтня",
+    "листопада",
+    "грудня",
+]
 
 
 @dataclass
@@ -152,7 +202,20 @@ def printed_date(iso: str, lang: str, layout: str) -> str:
     if lang == "uk":
         return f"{day} {MONTHS_UK[int(month) - 1]} {year} р."
     if lang == "en":
-        names = "January February March April May June July August September October November December".split()
+        names = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ]
         return f"{int(day)} {names[int(month) - 1]} {year}" if layout == "a" else iso
     return f"{day}.{month}.{year}"
 
@@ -221,9 +284,10 @@ def draw(case: Case, data: dict) -> bytes:
     supplier_label = words["contractor"] if case.type == "act" else words["supplier"]
     buyer_label = words["customer"] if case.type == "act" else words["buyer"]
     tax_line = f"{words['tax']} {case.tax_id}" if case.tax_id else ""
-    buyer_tax = f"{words['tax']} " + {"uk": "00000001", "en": "GB000000001", "de": "DE000000001", "pl": "PL0000000001"}[
-        case.lang
-    ]
+    buyer_tax = (
+        f"{words['tax']} "
+        + {"uk": "00000001", "en": "GB000000001", "de": "DE000000001", "pl": "PL0000000001"}[case.lang]
+    )
     if case.layout == "b":  # supplier and buyer side by side
         text(left, supplier_label)
         text(320, buyer_label)
@@ -235,7 +299,10 @@ def draw(case: Case, data: dict) -> bytes:
         text(320, buyer_tax)
         y -= 34
     else:
-        for label, name, tax in [(supplier_label, case.supplier, tax_line), (buyer_label, case.buyer, buyer_tax)]:
+        for label, name, tax in [
+            (supplier_label, case.supplier, tax_line),
+            (buyer_label, case.buyer, buyer_tax),
+        ]:
             text(left, label)
             text(left + 95, name, bold=True)
             y -= 15
@@ -257,7 +324,7 @@ def draw(case: Case, data: dict) -> bytes:
 
     header()
     for position, item in enumerate(data["items"], start=1):
-        if y < 90:
+        if y < 140:
             pdf.showPage()
             y = HEIGHT - 60
             header()

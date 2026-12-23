@@ -99,6 +99,10 @@ def build_rows(words: list[Word], page: int, aspect: float) -> list[Row]:
     return result
 
 
+# OCR cannot tell these Cyrillic and Latin letters apart, and neither can a person.
+LOOKALIKES = str.maketrans("авеіјкмнорстухь", "abeijkmhopctyxb")
+
+
 def squash(text: str) -> str:
-    """Only letters and digits, lower case: spaces, dashes and quotes differ too often to compare."""
-    return re.sub(r"[\W_]+", "", text.lower())
+    """Letters and digits only, for comparison: spaces, dashes and quotes differ too often."""
+    return re.sub(r"[\W_]+", "", text.lower()).translate(LOOKALIKES)

@@ -1,6 +1,7 @@
 """Turns an uploaded file into page images and words with positions."""
 
 import io
+import threading
 from dataclasses import dataclass
 
 import pdfplumber
@@ -18,6 +19,8 @@ MIME_BY_SIGNATURE = {
 MAX_PIXELS = 60_000_000
 OCR_DPI = 300
 VIEW_WIDTH = 1400
+# PDFium crashes the whole process when two threads use it at once.
+PDFIUM = threading.Lock()
 
 
 class UnreadableDocument(Exception):
@@ -40,7 +43,10 @@ def read_document(data: bytes, max_pages: int = 10) -> ReadResult:
     if mime is None:
         raise UnreadableDocument("Only PDF, JPEG and PNG files are supported")
     try:
-        return _read_pdf(data, max_pages) if mime == "application/pdf" else _read_photo(data)
+        if mime != "application/pdf":
+            return _read_photo(data)
+        with PDFIUM:
+            return _read_pdf(data, max_pages)
     except UnreadableDocument:
         raise
     except (OSError, ValueError, SyntaxError, pdfium.PdfiumError, Image.DecompressionBombError) as error:
