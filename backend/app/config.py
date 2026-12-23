@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-opus-5-6"
 
     # Fields below this confidence send the document to manual review.
-    review_threshold: float = 0.8
+    review_threshold: float = 0.9
     max_file_mb: int = 15
     max_pages: int = 10
 

@@ -460,7 +460,6 @@ dependencies = [
     { name = "anthropic" },
     { name = "fastapi" },
     { name = "google-auth" },
-    { name = "httpx" },
     { name = "itsdangerous" },
     { name = "numpy" },
     { name = "pdfplumber" },
@@ -476,6 +475,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "pytest" },
     { name = "reportlab" },
     { name = "ruff" },
@@ -487,7 +487,6 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.25" },
     { name = "fastapi", specifier = ">=0.168" },
     { name = "google-auth", specifier = ">=2.63" },
-    { name = "httpx", specifier = ">=0.29" },
     { name = "itsdangerous", specifier = ">=2.2" },
     { name = "numpy", specifier = ">=2.5" },
     { name = "pdfplumber", specifier = ">=0.11.11" },
@@ -503,6 +502,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx", specifier = ">=0.29" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "reportlab", specifier = ">=5.2" },
     { name = "ruff", specifier = ">=0.17" },

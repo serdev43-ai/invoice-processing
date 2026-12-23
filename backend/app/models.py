@@ -48,12 +48,15 @@ class Document(Base):
     fields: Mapped[dict[str, Any] | None]  # confidence and position in the document, by field
     checks: Mapped[list[dict[str, Any]] | None]
     error: Mapped[str | None]
+    # Supplier, number and year: finds the same invoice sent twice as different files.
+    dedupe_key: Mapped[str | None] = mapped_column(index=True)
 
     pages: Mapped[int] = mapped_column(default=0)
     used_ocr: Mapped[bool] = mapped_column(default=False)
     extractor: Mapped[str | None]
     attempts: Mapped[int] = mapped_column(default=0)
     processing_ms: Mapped[int | None]
+    flagged: Mapped[bool | None]  # whether the program itself asked for a review
 
     received_at: Mapped[datetime] = mapped_column(server_default=func.now())
     processed_at: Mapped[datetime | None]

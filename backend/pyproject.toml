@@ -7,7 +7,6 @@ dependencies = [
     "anthropic>=2.25",
     "fastapi>=0.168",
     "google-auth>=2.63",
-    "httpx>=0.29",
     "itsdangerous>=2.2",
     "numpy>=2.5",
     "pdfplumber>=0.11.11",
@@ -22,7 +21,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.2", "reportlab>=5.2", "ruff>=0.17"]
+dev = ["httpx>=0.29", "pytest>=9.2", "reportlab>=5.2", "ruff>=0.17"]
 
 [tool.uv]
 package = false
@@ -32,9 +31,9 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 # Ukrainian and Polish words are expected in this project.
-ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008"]

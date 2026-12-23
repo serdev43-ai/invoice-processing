@@ -1,0 +1,141 @@
+name: invoice-processing
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: docker/backend.Dockerfile
+    target: runtime
+  image: invoice-processing-backend
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql+psycopg://invoices:${DB_PASSWORD:-invoices}@db:5432/invoices
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-accountant@example.test}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-demo-password}
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+    DEMO_MODE: ${DEMO_MODE:-true}
+    LLM_DRIVER: ${LLM_DRIVER:-mock}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+    REVIEW_THRESHOLD: ${REVIEW_THRESHOLD:-0.9}
+    IMAP_HOST: ${IMAP_HOST:-greenmail}
+    IMAP_PORT: ${IMAP_PORT:-3143}
+    IMAP_SSL: ${IMAP_SSL:-false}
+    IMAP_USERNAME: ${IMAP_USERNAME:-invoices@example.test}
+    IMAP_PASSWORD: ${IMAP_PASSWORD:-demo}
+    GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID:-}
+  volumes:
+    - files:/data
+    - ./secrets:/secrets:ro
+  depends_on: &after-setup
+    setup:
+      condition: service_completed_successfully
+
+services:
+  # One-shot: database schema and demo documents. Everything else waits for it.
+  setup:
+    <<: *backend
+    restart: "no"
+    command: python -m app.setup
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Recognition is heavy: raise the number with "docker compose up --scale worker=3".
+  worker:
+    <<: *backend
+    command: python -m app.worker
+
+  mail:
+    <<: *backend
+    command: python -m app.mailer
+
+  # Local test mailbox (SMTP + IMAP). Nothing leaves this machine.
+  greenmail:
+    image: greenmail/standalone:2.1.18
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: -Xmx128m -Djava.net.preferIPv4Stack=true
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap
+        -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users=invoices:demo@example.test
+        -Dgreenmail.users.login=email
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    image: invoice-processing-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8089}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: invoices
+      POSTGRES_USER: invoices
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-invoices}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoices -d invoices"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Tests, linter and evaluation: docker compose run --rm tests
+  tests:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: test
+    image: invoice-processing-tests
+    command: sh -c "ruff check . /eval && ruff format --check . /eval && pytest -q"
+    environment:
+      DATABASE_URL: postgresql+psycopg://test:test@test-db:5432/test
+      LLM_DRIVER: ${LLM_DRIVER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+      PYTHONPATH: /app
+    volumes:
+      - ./eval:/eval
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  test-db:
+    profiles: [tests]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  files:
+  db-data:

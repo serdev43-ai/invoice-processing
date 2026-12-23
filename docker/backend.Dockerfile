@@ -22,4 +22,4 @@ COPY backend/ ./
 COPY eval/ /eval/
 RUN useradd --system --uid 1000 app && mkdir /data && chown app /data
 USER app
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["uvicorn", "app.server:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
