@@ -1,0 +1,40 @@
+[project]
+name = "invoice-processing"
+version = "1.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20",
+    "anthropic>=2.25",
+    "fastapi>=0.168",
+    "google-auth>=2.63",
+    "httpx>=0.29",
+    "itsdangerous>=2.2",
+    "numpy>=2.5",
+    "pdfplumber>=0.11.11",
+    "pillow>=13.0",
+    "psycopg[binary]>=3.3",
+    "pydantic-settings>=2.16",
+    "pypdfium2>=5.16",
+    "python-multipart>=0.0.37",
+    "requests>=2.32",
+    "sqlalchemy>=2.1",
+    "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "reportlab>=5.2", "ruff>=0.17"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# Ukrainian and Polish words are expected in this project.
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
