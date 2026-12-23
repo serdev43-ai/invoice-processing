@@ -324,7 +324,7 @@ def draw(case: Case, data: dict) -> bytes:
 
     header()
     for position, item in enumerate(data["items"], start=1):
-        if y < 140:
+        if y < 200:
             pdf.showPage()
             y = HEIGHT - 60
             header()

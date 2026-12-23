@@ -131,6 +131,7 @@ def main() -> int:
         for document in documents:
             print(document["name"], "review" if document["review"] else "ready", document["wrong"] or "")
     if options.save:
+        options.save.parent.mkdir(exist_ok=True)
         options.save.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 
     failed = summary["accuracy"] < options.min_accuracy or summary["silent_errors"] or summary["missed_bad_documents"]

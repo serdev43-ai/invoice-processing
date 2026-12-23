@@ -10,6 +10,7 @@ from app.reading.words import Word
 LANGUAGES = "ukr+eng+deu+pol"
 TIMEOUT_SECONDS = 90
 OCR_WIDTH = 2200
+NOISE_LIMIT = 4
 
 
 def recognise(image: Image.Image) -> list[Word]:
@@ -45,6 +46,7 @@ def recognise(image: Image.Image) -> list[Word]:
 def clean_photo(image: Image.Image) -> Image.Image:
     """Evens out shadows, straightens the page and scales it to the size Tesseract reads best."""
     grey = image.convert("L")
+    noisy = _noise(grey) > NOISE_LIMIT
     scale = OCR_WIDTH / grey.width
     grey = grey.resize((OCR_WIDTH, round(grey.height * scale)), Image.Resampling.LANCZOS)
 
@@ -56,7 +58,17 @@ def clean_photo(image: Image.Image) -> Image.Image:
     angle = _skew_angle(grey)
     if abs(angle) >= 0.1:
         grey = grey.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=255)
+    if noisy:
+        # Only for grainy photos: on a clean page the same filter erases thin strokes.
+        grey = grey.filter(ImageFilter.GaussianBlur(2))
     return grey.convert("RGB")
+
+
+def _noise(grey: Image.Image) -> float:
+    """Typical difference between a pixel and its neighbours, on a scale of 0 to 255."""
+    pixels = np.asarray(grey, dtype=np.float32)
+    smooth = np.asarray(grey.filter(ImageFilter.MedianFilter(3)), dtype=np.float32)
+    return float(np.median(np.abs(pixels - smooth)))
 
 
 def _skew_angle(grey: Image.Image) -> float:
