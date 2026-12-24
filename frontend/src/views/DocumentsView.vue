@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '../api'
+import { api, links } from '../api'
 import { dateTime, day, money } from '../format'
 import { errorText, t, type Key } from '../i18n'
 import { user } from '../session'
@@ -192,8 +192,8 @@ onUnmounted(() => {
         <button :disabled="page >= pages" @click="show({ page: String(page + 1) })">{{ t('next') }}</button>
       </div>
       <template v-if="list?.counts.approved">
-        <a href="/api/export.csv?kind=invoices" download>{{ t('exportInvoices') }}</a>
-        <a href="/api/export.csv?kind=items" download>{{ t('exportItems') }}</a>
+        <a :href="links.csv('invoices')" download="invoices.csv">{{ t('exportInvoices') }}</a>
+        <a :href="links.csv('items')" download="items.csv">{{ t('exportItems') }}</a>
       </template>
     </footer>
   </main>

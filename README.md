@@ -4,6 +4,8 @@
 
 Upload an invoice as a PDF or a phone photo, or forward it by email. The service reads it, extracts the supplier, number, date, amounts, VAT and rows, checks the arithmetic, and asks a person only where something is doubtful. Approved data goes to PostgreSQL, CSV and Google Sheets.
 
+**[Live demo](https://serdev43-ai.github.io/invoice-processing/)**: in your browser, no installation. 20 invented documents were read in advance by the free mode; checks, corrections, approval and export work on the page. Your own files need the full version.
+
 ![Review screen: the document on the left, extracted fields on the right](docs/screenshots/review.jpg)
 
 ## The problem

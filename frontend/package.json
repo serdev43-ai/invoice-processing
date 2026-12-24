@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "build:demo": "vue-tsc -b && vite build --mode demo --base ./ --outDir dist-demo",
     "preview": "vite preview",
     "lint": "eslint src",
     "test": "vitest run"

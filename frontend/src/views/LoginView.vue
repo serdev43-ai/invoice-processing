@@ -9,7 +9,7 @@ import type { User } from '../types'
 const route = useRoute()
 const router = useRouter()
 // Default credentials from .env.example, useful only on a local demo installation.
-const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname)
+const isLocal = import.meta.env.MODE === 'demo' || ['localhost', '127.0.0.1'].includes(location.hostname)
 const email = ref(isLocal ? 'accountant@example.test' : '')
 const password = ref(isLocal ? 'demo-password' : '')
 const error = ref('')

@@ -41,6 +41,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T
 }
 
+/** Addresses that the browser opens itself. The demo without a server replaces them, see src/demo. */
+export const links = {
+  page: (id: number, page: number) => `/api/documents/${id}/pages/${page}`,
+  csv: (kind: 'invoices' | 'items') => `/api/export.csv?kind=${kind}`,
+}
+
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),

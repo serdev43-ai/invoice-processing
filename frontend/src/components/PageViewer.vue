@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef, watch } from 'vue'
+import { links } from '../api'
 import { t } from '../i18n'
 import type { Rating } from '../types'
 
@@ -36,7 +37,7 @@ watch(
   <div ref="viewer" class="viewer">
     <p v-if="!pages" class="muted pad">{{ t('noPages') }}</p>
     <div v-for="page in pages" :key="page" class="sheet">
-      <img :src="`/api/documents/${id}/pages/${page}`" :alt="t('pageAlt', { n: page })" />
+      <img :src="links.page(id, page)" :alt="t('pageAlt', { n: page })" />
       <span
         v-for="[field, rating] in boxesOn(page)"
         :key="field"
