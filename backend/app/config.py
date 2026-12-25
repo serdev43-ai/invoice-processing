@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://invoices:invoices@db:5432/invoices"
     data_dir: Path = Path("/data")
+    # Docker mounts the eval set at /eval; override with SAMPLES_DIR when running outside docker.
     samples_dir: Path = Path("/eval/documents")
 
     admin_email: str = "accountant@example.test"
@@ -18,7 +19,7 @@ class Settings(BaseSettings):
 
     llm_driver: str = "mock"
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-opus-5-6"
+    anthropic_model: str = "claude-haiku-5-5"
 
     # Fields below this confidence send the document to manual review.
     review_threshold: float = 0.9
