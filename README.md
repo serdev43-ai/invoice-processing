@@ -1,5 +1,7 @@
 # Invoice Processing
 
+[![CI](https://github.com/serdev43-ai/invoice-processing/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/invoice-processing/actions/workflows/ci.yml)
+
 [Українською](README.uk.md)
 
 Upload an invoice as a PDF or a phone photo, or forward it by email. The service reads it, extracts the supplier, number, date, amounts, VAT and rows, checks the arithmetic, and asks a person only where something is doubtful. Approved data goes to PostgreSQL, CSV and Google Sheets.
@@ -121,7 +123,7 @@ The **Metrics** page shows the same for live work: processing time, share of doc
 
 Copy `.env.example` to `.env`, fill in what you need and run `docker compose up -d` again.
 
-- **Claude:** `LLM_DRIVER=claude` and `ANTHROPIC_API_KEY`. The default model is `claude-opus-5-6`. It requires 30-day data retention on the Anthropic side, so set another model in `ANTHROPIC_MODEL` if that does not suit you. Invoice text is sent to the API, images are not.
+- **Claude:** `LLM_DRIVER=claude` and `ANTHROPIC_API_KEY`. The default model is `claude-haiku-5-5`, a cheap and fast model made for classification and extraction. Set another model in `ANTHROPIC_MODEL` if you need one. Invoice text is sent to the API, images are not.
 - **Email:** the `IMAP_*` variables. Use a separate mailbox: the service marks messages as read.
 - **Google Sheets:** create a service account with the Sheets API enabled, save its key as `secrets/google.json`, share the sheet with the address of the account and set `GOOGLE_SHEET_ID`. Every approved invoice becomes a row.
 - **Before going public:** set your own `ADMIN_PASSWORD` and `DB_PASSWORD` before the first start, `DEMO_MODE=false`, and put the site behind HTTPS with `SESSION_SECURE_COOKIE=true`.

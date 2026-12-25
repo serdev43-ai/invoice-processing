@@ -1,5 +1,7 @@
 # Invoice Processing
 
+[![CI](https://github.com/serdev43-ai/invoice-processing/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/invoice-processing/actions/workflows/ci.yml)
+
 [In English](README.md)
 
 Завантажте рахунок у PDF чи фото з телефона або перешліть його на пошту. Сервіс прочитає документ, витягне постачальника, номер, дату, суми, ПДВ і позиції, перевірить арифметику й покличе людину лише там, де є сумнів. Підтверджені дані потрапляють у PostgreSQL, CSV і Google Sheets.
@@ -121,7 +123,7 @@ LLM_DRIVER=claude ANTHROPIC_API_KEY=... docker compose run --rm tests python /ev
 
 Скопіюйте `.env.example` у `.env`, заповніть потрібне і знову виконайте `docker compose up -d`.
 
-- **Claude:** `LLM_DRIVER=claude` і `ANTHROPIC_API_KEY`. Модель за замовчуванням — `claude-opus-5-6`. Вона вимагає 30-денного зберігання даних на боці Anthropic; якщо це не підходить, вкажіть іншу модель в `ANTHROPIC_MODEL`. В API передається текст рахунку, а не зображення.
+- **Claude:** `LLM_DRIVER=claude` і `ANTHROPIC_API_KEY`. Модель за замовчуванням — `claude-haiku-5-5`: дешева й швидка, створена для класифікації та витягування даних. Іншу модель можна вказати в `ANTHROPIC_MODEL`. В API передається текст рахунку, а не зображення.
 - **Email:** змінні `IMAP_*`. Візьміть окрему скриньку: сервіс позначає листи прочитаними.
 - **Google Sheets:** створіть сервісний акаунт з увімкненим Sheets API, збережіть ключ як `secrets/google.json`, відкрийте таблицю для адреси цього акаунта і задайте `GOOGLE_SHEET_ID`. Кожен підтверджений рахунок стане рядком.
 - **Перед публікацією:** задайте власні `ADMIN_PASSWORD` і `DB_PASSWORD` до першого запуску, `DEMO_MODE=false`, поставте сайт за HTTPS і ввімкніть `SESSION_SECURE_COOKIE=true`.
