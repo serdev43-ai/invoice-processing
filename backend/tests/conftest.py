@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -12,8 +13,10 @@ from app.main import create_app
 from app.models import Base
 from app.worker import claim, run_job
 
-SAMPLES = Path("/eval/documents")
-EXPECTED = json.loads(Path("/eval/expected.json").read_text())
+# Inside docker the eval set is mounted at /eval; outside docker it is the repo's eval/ folder.
+EVAL_DIR = Path(os.environ.get("EVAL_DIR") or ("/eval" if Path("/eval").exists() else Path(__file__).resolve().parents[2] / "eval"))
+SAMPLES = EVAL_DIR / "documents"
+EXPECTED = json.loads((EVAL_DIR / "expected.json").read_text())
 
 
 @pytest.fixture(scope="session")
